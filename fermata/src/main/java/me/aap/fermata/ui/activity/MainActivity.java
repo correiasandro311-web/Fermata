@@ -24,6 +24,8 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.app.PictureInPictureParams;
+import android.util.Rational;
 import android.os.Environment;
 import android.view.MotionEvent;
 
@@ -113,6 +115,20 @@ public class MainActivity extends SplitCompatActivityBase
 			}
 		});
 		super.onCreate(savedInstanceState);
+	}
+
+	@Override
+	public void onUserLeaveHint() {
+		super.onUserLeaveHint();
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || isInPictureInPictureMode()) return;
+		getActivityDelegate().onSuccess(a -> {
+			var item = a.getCurrentPlayable();
+			if (item == null || !item.isVideo()) return;
+			var params = new PictureInPictureParams.Builder()
+					.setAspectRatio(new Rational(16, 9))
+					.build();
+			enterPictureInPictureMode(params);
+		});
 	}
 
 	@Override
