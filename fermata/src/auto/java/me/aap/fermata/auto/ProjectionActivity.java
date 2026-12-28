@@ -97,6 +97,13 @@ public class ProjectionActivity extends ActivityBase {
 				Uri.parse("package:" + getPackageName())));
 	}
 
+	private boolean isAccessibilityEnabled() {
+		var enabled = Settings.Secure.getString(getContentResolver(), ENABLED_ACCESSIBILITY_SERVICES);
+		var component = new ComponentName(this, AccessibilityEventDispatcherService.class)
+				.flattenToString();
+		return (enabled != null) && ((":" + enabled + ":").contains(":" + component + ":"));
+	}
+
 	private FutureSupplier<?> checkAccessibilityPermission() {
 		if ((Build.VERSION.SDK_INT < Build.VERSION_CODES.O) || isAccessibilityEnabled())
 			return completedVoid();
