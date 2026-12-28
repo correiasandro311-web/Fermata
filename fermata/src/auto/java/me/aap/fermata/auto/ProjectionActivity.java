@@ -65,7 +65,8 @@ public class ProjectionActivity extends ActivityBase {
 		starting = true;
 		checkOverlayPermission().thenIgnoreResult(this::checkWriteSettingsPermission)
 				.thenIgnoreResult(this::checkAccessibilityPermission)
-				.thenIgnoreResult(this::requestRootPermission)
+				// Root-only appops is optional; an unrooted phone must still reach
+				// Android's normal MediaProjection consent dialog.
 				.thenIgnoreResult(this::requestScreenCapturePermission).onCompletion((i, err) -> {
 					AccessibilityEventDispatcherService.autoClickOnButton(null);
 					if (promise != p) return;
@@ -96,6 +97,13 @@ public class ProjectionActivity extends ActivityBase {
 				Uri.parse("package:" + getPackageName())));
 	}
 
+	private boolean isAccessibilityEnabled() {
+		var enabled = Settings.Secure.getString(getContentResolver(), ENABLED_ACCESSIBILITY_SERVICES);
+		var component = new ComponentName(this, AccessibilityEventDispatcherService.class)
+				.flattenToString();
+		return (enabled != null) && ((":" + enabled + ":").contains(":" + component + ":"));
+	}
+
 	private FutureSupplier<?> checkAccessibilityPermission() {
 		if ((Build.VERSION.SDK_INT < Build.VERSION_CODES.O) || isAccessibilityEnabled())
 			return completedVoid();
@@ -115,18 +123,6 @@ public class ProjectionActivity extends ActivityBase {
 					}
 				});
 		return p;
-	}
-
-	private boolean isAccessibilityEnabled() {
-		var cn = new ComponentName(this, AccessibilityEventDispatcherService.class);
-		var enabledServices =
-				Settings.Secure.getString(getContentResolver(), ENABLED_ACCESSIBILITY_SERVICES);
-		if (enabledServices == null) return false;
-		for (var c : enabledServices.split(":")) {
-			var n = ComponentName.unflattenFromString(c);
-			if ((n != null) && (n.equals(cn))) return true;
-		}
-		return false;
 	}
 
 	private FutureSupplier<?> requestRootPermission() {

@@ -88,6 +88,7 @@
 
         <activity
             android:name="me.aap.fermata.ui.activity.MainActivity"
+            android:supportsPictureInPicture="true"
             android:configChanges="colorMode|keyboard|keyboardHidden|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode"
             android:exported="true"
             android:launchMode="singleTop"
