@@ -117,11 +117,17 @@ public class MainActivity extends SplitCompatActivityBase
 		super.onCreate(savedInstanceState);
 	}
 
+	private boolean userLeaveHint;
+
 	@Override
 	public void onUserLeaveHint() {
 		super.onUserLeaveHint();
 		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || isInPictureInPictureMode()) return;
+		userLeaveHint = true;
 		getActivityDelegate().onSuccess(a -> {
+			// The media service may connect asynchronously. Do not enter PiP
+			// after this activity has already been paused or resumed again.
+			if (!userLeaveHint || activeInstance != this || isFinishing() || isDestroyed()) return;
 			var item = a.getCurrentPlayable();
 			if (item == null || !item.isVideo()) return;
 			var params = new PictureInPictureParams.Builder()
@@ -147,6 +153,7 @@ public class MainActivity extends SplitCompatActivityBase
 	@Override
 	protected void onResume() {
 		super.onResume();
+		userLeaveHint = false;
 		activeInstance = this;
 	}
 
